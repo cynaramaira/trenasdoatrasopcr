@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>As Trenas do Atraso - Recife</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --jam-blue: #024796;
+            --jam-orange: #f83d03;
+            --tape-yellow: #ffcc00;
+            --tape-gray: #e0e0e0;
+            --text-dark: #1a1a1a;
+            --bg-color: #f4f4f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* App feel */
+        }
+
+        /* HEADER */
+        header {
+            background: var(--jam-blue);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand img {
+            height: 24px;
+            width: auto;
+        }
+
+        .brand h1 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* MAIN CONTENT - SCROLLABLE */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 40px; 
+        }
+
+        .intro-text {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            border-left: 3px solid var(--jam-orange);
+            padding-left: 10px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* OBRA CARD */
+        .obra-container {
+            margin-bottom: 35px;
+            opacity: 0; /* Animates in */
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .obra-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .obra-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .obra-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--jam-blue);
+            text-transform: uppercase;
+        }
+
+        /* THE TAPE METAPHOR */
+        .tape-track {
+            position: relative;
+            height: 60px; /* Mais alto para caber emoji flutuante */
+            /* background: #e6e6e6;  Removed background to cleaner look */
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            overflow: visible; 
+            cursor: pointer;
+            margin-left: 15px; /* Space for housing overlap */
+            margin-top: 10px;
+        }
+
+        /* Track line behind tape */
+        .track-line {
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: 4px;
+            background: #e6e6e6;
+            z-index: 0;
+            border-radius: 2px;
+        }
+
+        .housing-icon {
+            position: absolute;
+            left: -15px;
+            z-index: 5;
+            width: 55px;
+            height: 55px;
+            background: var(--jam-orange);
+            border-radius: 8px;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.2); /* Sombra dura estilo cartoon */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 3px solid #fff;
+            transition: transform 0.2s ease;
+        }
+
+        .tape-track:hover .housing-icon {
+            transform: rotate(-3deg) scale(1.05);
+        }
+
+        .housing-year {
+            font-size: 0.9rem;
+            line-height: 1;
+            font-weight: 700;
+        }
+        
+        .housing-month {
+            font-size: 0.6rem;
+            font-family: 'Roboto Mono', monospace;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* The Animated Tape Strip */
+        .tape-strip {
+            height: 32px; 
+            display: flex;
+            align-items: center;
+            margin-left: 35px; /* Offset for housing connection */
+            width: 0%; /* Starts retracted */
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy effect */
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Segment 1: Promise (Grey/Blue) */
+        .segment-promise {
+            height: 100%;
+            background: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.7rem;
+            color: #475569;
+            border-right: 2px dashed #94a3b8;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        
+        /* Segment 2: Reality/Delay (Yellow) */
+        .segment-reality {
+            height: 100%;
+            background: var(--tape-yellow);
+            flex-grow: 1; /* Fills the rest */
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Align date to right */
+            position: relative;
+            overflow: hidden;
+            padding-right: 8px;
+        }
+
+        /* Ruler marks on yellow tape */
+        .segment-reality::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(90deg, #333 1px, transparent 1px);
+            background-size: 10px 100%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .tape-end-hook {
+            width: 6px;
+            height: 38px;
+            background: #555;
+            border-radius: 0 2px 2px 0;
+            position: relative;
+            z-index: 3;
+            /* Hook effect */
+            border-left: 1px solid #777;
+        }
+
+        /* Floating Emoji at end */
+        .end-emoji {
+            position: absolute;
+            right: -10px;
+            top: -25px;
+            font-size: 1.4rem;
+            animation: bounce 2s infinite ease-in-out;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Justification Text inside the tape */
+        .date-ticker {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
+            color: #000;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 2;
+            letter-spacing: 0.5px;
+        }
+
+        /* Expanded Details Box */
+        .details-panel {
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            margin-left: 15px; /* Align with track */
+            margin-right: 0;
+            max-height: 0; /* Hidden by default */
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease, border-left 0.2s;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.75rem;
+            color: #444;
+            border-radius: 0 0 8px 8px;
+            border-left: 0px solid transparent;
+            position: relative;
+            z-index: 1; /* Below tape */
+        }
+
+        .details-panel.open {
+            padding: 20px 15px 15px 15px;
+            max-height: 300px;
+            border-left: 6px solid var(--tape-yellow);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            margin-top: -5px; /* Pull up to connect visually */
+        }
+
+        .justification-full {
+            background: #fff9db;
+            padding: 12px;
+            border-radius: 6px;
+            color: #5c4500;
+            line-height: 1.5;
+            border-left: 3px solid #e6b800;
+        }
+        
+        .reason-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #b99205;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Scale Indicator */
+        .scale-legend {
+            display: flex;
+            align-items: center;
+            font-size: 0.6rem;
+            color: #666;
+            margin-top: 5px;
+            font-family: 'Roboto Mono', monospace;
+            gap: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot.promised { background: #cbd5e1; border: 1px solid #94a3b8; }
+        .dot.delayed { background: var(--tape-yellow); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Blog de Jamildo">
+            <h1>Trenas do Atraso</h1>
+        </div>
+    </header>
+
+    <main id="app">
+        <div class="intro-text">
+            Compare o <strong>prazo prometido</strong> com a <strong>data de entrega</strong>. <br>
+            <span style="font-size: 0.7rem; color: var(--jam-orange); text-transform: uppercase; font-weight: bold;">👆 Toque na trena para saber o motivo.</span>
+        </div>
+
+        <div class="scale-legend" style="margin-bottom: 10px; padding-left: 10px;">
+            <div class="legend-item"><div class="dot promised"></div> Promessa</div>
+            <div class="legend-item"><div class="dot delayed"></div> Entrega Real</div>
+        </div>
+
+        <!-- Content generated by JS -->
+    </main>
+
+    <script>
+        // DATASET
+        const works = [
+            {
+                id: 'ponte',
+                name: 'Ponte Giratória',
+                startYear: '2022',
+                startMonth: 'JAN',
+                promiseDate: 'MAI/22',
+                promiseMonths: 4, 
+                actualDate: 'DEZ/25',
+                actualMonths: 48, 
+                reasonShort: 'PROBLEMAS ESTRUTURAIS',
+                reasonFull: 'Problemas graves dos anos 70 exigiram reforço de vigas e injeção de epóxi. A obra exigiu nova licitação e foi entregue apenas em 23/12/2025.',
+                status: 'done',
+                emoji: '✅'
+            },
+            {
+                id: 'parque',
+                name: 'Parque Eduardo Campos',
+                startYear: '2023',
+                startMonth: 'SET',
+                promiseDate: 'NOV/24',
+                promiseMonths: 14,
+                actualDate: 'DEZ/25',
+                actualMonths: 27, 
+                reasonShort: 'REVISÕES TCE / ADITIVOS',
+                reasonFull: 'Houve pedidos de revisão pelo TCE e inserção de aditivos. Apenas a primeira parte (1ª Etapa) foi entregue. O restante fica para 2026.',
+                status: 'partial',
+                emoji: '🏁'
+            },
+            {
+                id: 'hospital',
+                name: 'Hospital da Criança',
+                startYear: '2024',
+                startMonth: 'JAN',
+                promiseDate: 'DEZ/24',
+                promiseMonths: 12,
+                actualDate: '2026',
+                actualMonths: 29, 
+                reasonShort: 'AMPLIAÇÃO DE ESCOPO',
+                reasonFull: 'A prefeitura decidiu incluir centro de imagem, equoterapia e centro TEA, o que alterou o projeto e estendeu o prazo.',
+                status: 'ongoing',
+                emoji: '🚧'
+            },
+            {
+                id: 'orla',
+                name: 'Orla de Boa Viagem',
+                startYear: '2023',
+                startMonth: 'SET',
+                promiseDate: '2025',
+                promiseMonths: 20, 
+                actualDate: 'SET/26',
+                actualMonths: 36,
+                reasonShort: 'CHUVAS E DRENAGEM',
+                reasonFull: 'A gestão alega complexidade na drenagem e fortes chuvas em 2025 como fatores determinantes para o adiamento.',
+                status: 'ongoing',
+                emoji: '☔'
+            }
+        ];
+
+        const container = document.getElementById('app');
+        const maxScale = 50; 
+
+        function render() {
+            works.forEach((work, index) => {
+                const promisePct = (work.promiseMonths / maxScale) * 100;
+                const totalPct = (work.actualMonths / maxScale) * 100;
+                
+                const visualPromise = Math.max(promisePct, 15); 
+                const visualTotal = Math.max(totalPct, visualPromise + 15);
+
+                const html = `
+                    <div class="obra-container" style="transition-delay: ${index * 150}ms">
+                        <div class="obra-header">
+                            <div class="obra-title">${work.name}</div>
+                        </div>
+
+                        <div class="tape-track" onclick="toggleDetails('${work.id}')">
+                            <div class="track-line"></div>
+                            <div class="housing-icon">
+                                <span class="housing-month">${work.startMonth}</span>
+                                <span class="housing-year">${work.startYear}</span>
+                            </div>
+                            
+                            <!-- The Tape Strip -->
+                            <div class="tape-strip" id="tape-${work.id}" style="width: 10%;">
+                                <!-- Promise Segment -->
+                                <div class="segment-promise" style="width: ${(work.promiseMonths / work.actualMonths) * 100}%">
+                                    ${work.promiseDate}
+                                </div>
+                                <!-- Reality Segment -->
+                                <div class="segment-reality">
+                                    <div class="date-ticker">${work.actualDate}</div>
+                                </div>
+                                <div class="tape-end-hook"></div>
+                                <div class="end-emoji" style="animation-delay: ${index * 0.5}s">${work.emoji}</div>
+                            </div>
+                        </div>
+
+                        <!-- Details Panel -->
+                        <div class="details-panel" id="details-${work.id}">
+                            <div class="justification-full">
+                                <span class="reason-label">O que aconteceu?</span>
+                                ${work.reasonFull}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                container.appendChild(tempDiv.firstElementChild);
+
+                // Animate Widths
+                setTimeout(() => {
+                    const tape = document.getElementById(`tape-${work.id}`);
+                    tape.style.width = `${visualTotal}%`;
+                    const card = tape.closest('.obra-container');
+                    card.classList.add('visible');
+                }, 300 + (index * 200));
+            });
+        }
+
+        window.toggleDetails = function(id) {
+            const panel = document.getElementById(`details-${id}`);
+            const allPanels = document.querySelectorAll('.details-panel');
+            allPanels.forEach(p => {
+                if(p.id !== `details-${id}`) p.classList.remove('open');
+            });
+            panel.classList.toggle('open');
+        }
+
+        render();
+
+    </script>
+</body>
+</html>
